@@ -2,7 +2,7 @@
 
 Pipeline diario que toma los contratos públicos firmados en 2026 en SECOP II, valida su calidad y registra cómo cambian desde la primera carga, para analizar en qué y con quién contrata el Estado colombiano.
 
-> **Estado:** etapa 1 terminada. Ya se puede [perfilar la fuente](#ejecutar-y-experimentar-en-local); todavía no se descargan contratos.
+> **Estado:** etapa 2 en curso. Ya se puede [perfilar la fuente y descargar contratos](#ejecutar-y-experimentar-en-local); falta la carga completa.
 
 ## Para qué sirve
 
@@ -75,7 +75,33 @@ uv run secop perfil --salida data/perfil.md    # consulta la API y escribe el re
 
 `data/` está fuera de git, así que sirve para experimentar sin ensuciar el repositorio.
 
-**Hacer tus propias preguntas.** Abre Python con `uv run python` y pega:
+**Descargar contratos.** Para probar, solo diciembre y los contratos sin firma (~74.000 filas, cerca de un minuto):
+
+```bash
+uv run secop backfill --run-id prueba --desde 2026-12-01 --datos data/prueba
+```
+
+Carga completa de 2026 (~1,09 millones de filas):
+
+```bash
+uv run secop backfill --run-id hist-2026
+```
+
+Se puede interrumpir con Ctrl+C. Al repetir el mismo comando se omiten los meses ya publicados. Los archivos contienen datos personales: no los compartas ni los saques de `data/`.
+
+**Consultar lo descargado.** Abre Python con `uv run python` y pega:
+
+```python
+import duckdb
+
+duckdb.sql("""
+    SELECT tipo_de_contrato, count(*) AS contratos
+    FROM read_parquet('data/prueba/contratos/*/*.parquet')
+    GROUP BY 1 ORDER BY 2 DESC LIMIT 5
+""")
+```
+
+**Hacer tus propias preguntas a la API.** Abre Python con `uv run python` y pega:
 
 ```python
 from secop.client import SocrataClient
