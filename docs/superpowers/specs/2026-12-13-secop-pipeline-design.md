@@ -72,7 +72,12 @@ Dataset `jbjy-vk9h` de datos.gov.co (API Socrata), licencia CC BY-SA 4.0. Medido
 | Fin anterior al inicio | 679 | Regla de calidad |
 | Proveedores con cédula | 84% | Datos personales |
 
-**Sin verificar todavía:** límites de tasa sin token, cuántos contratos de 2026 carecen de `ultima_actualizacion` y si el campo interno `:updated_at` sirve como marca de cambios. Se miden en la etapa 1.
+**Verificado al preparar el plan (2026-12-13):**
+- De los contratos firmados en 2026, el 59% (606.862) no tiene `ultima_actualizacion`. Se concentra en los que no han cambiado: solo 10.651 de 589.004 `En ejecución` la tienen, frente a 308.526 de 310.903 `Modificado`. Todo indica que el campo registra modificaciones, no altas.
+- `:updated_at` tiene el mismo valor en todas las filas: la fuente reemplaza la tabla completa. No sirve para detectar cambios.
+- La paginación por `id_contrato` funciona, sin solapes entre las dos páginas probadas.
+
+**Sin verificar todavía:** límites de tasa sin token y si hay cambios que no actualicen `ultima_actualizacion`.
 
 ## 6. Enfoques considerados
 
@@ -105,7 +110,7 @@ Dagster programa, reintenta y registra todo el flujo.
 ### 7.1 Ingesta
 - **Alcance inicial:** contratos firmados desde 2026-01-01, más todos los que no tienen fecha de firma. Ampliar a años anteriores es cambiar un parámetro.
 - **Histórico:** un bloque por mes de firma y uno para los que no tienen firma. Cada bloque se puede reanudar por separado.
-- **Diario:** contratos con `ultima_actualizacion` posterior a la última carga exitosa, con 3 días de solape para atrapar datos tardíos.
+- **Diario:** contratos con `ultima_actualizacion` **o `fecha_de_firma`** posterior a la última carga exitosa, con 3 días de solape para atrapar datos tardíos. Corregido el 2026-12-13: filtrar solo por `ultima_actualizacion` omitiría casi todos los contratos nuevos. La estrategia final se decide en la etapa 3, incluida la opción de comparar el alcance completo por hash.
 - **Conciliación semanal:** vuelve a extraer los contratos sin `ultima_actualizacion`, los compara por hash y contrasta conteos por mes con la fuente. Detecta cambios silenciosos y contratos que desaparecieron, que se marcan y no se borran.
 - **Paginación** por clave ordenada, no por desplazamiento: la fuente puede cambiar durante la descarga.
 - **Reintentos** con backoff y jitter para 429, 5xx y errores de red. Otros 4xx fallan de inmediato.
