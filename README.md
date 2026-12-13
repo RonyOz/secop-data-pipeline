@@ -2,7 +2,7 @@
 
 Pipeline diario que toma los contratos públicos firmados en 2026 en SECOP II, valida su calidad y registra cómo cambian desde la primera carga, para analizar en qué y con quién contrata el Estado colombiano.
 
-> **Estado:** en diseño. Todavía no hay código ejecutable. El avance está en [Pasos](#pasos).
+> **Estado:** etapa 1 en curso. Ya se puede [perfilar la fuente](#ejecutar-y-experimentar-en-local); todavía no se descargan contratos.
 
 ## Para qué sirve
 
@@ -63,6 +63,46 @@ ANALÍTICO    tablas para responder las preguntas
 
 Herramientas: Python, DuckDB, dbt y Dagster, en local.
 
+## Ejecutar y experimentar en local
+
+Requisitos: [uv](https://docs.astral.sh/uv/) e internet. No hace falta cuenta ni clave.
+
+```bash
+uv sync                                        # instala Python 3.13 y dependencias
+uv run pytest                                  # pruebas, sin llamar a la API real
+uv run secop perfil --salida data/perfil.md    # consulta la API y escribe el reporte
+```
+
+`data/` está fuera de git, así que sirve para experimentar sin ensuciar el repositorio.
+
+**Hacer tus propias preguntas.** Abre Python con `uv run python` y pega:
+
+```python
+from secop.client import SocrataClient
+
+client = SocrataClient()
+
+client.query({
+    "$select": "departamento, count(*) as n",
+    "$where": "fecha_de_firma >= '2026-01-01'",
+    "$group": "departamento",
+    "$order": "n desc",
+    "$limit": "5",
+})
+```
+
+| Parámetro | Equivale en SQL a |
+|---|---|
+| `$select` | `SELECT` |
+| `$where` | `WHERE` |
+| `$group` | `GROUP BY` |
+| `$order` | `ORDER BY` |
+| `$limit` | `LIMIT` |
+
+Un campo nulo no aparece en la respuesta: la API omite la clave en vez de devolver `null`.
+
+Si la API limita las consultas, se puede usar un token de Socrata: copia `.env.example` a `.env`, complétalo y ejecuta `uv run --env-file .env secop perfil --salida data/perfil.md`.
+
 ## Pasos
 
 - [ ] 1. **Explorar la fuente:** medir cómo vienen los datos y elegir qué columnas traer
@@ -86,5 +126,6 @@ La mayoría de los proveedores son personas naturales. No se descargan cuentas b
 
 ## Documentación
 
+- [Perfil inicial de la fuente](docs/perfil/2026-12-perfil-inicial.md)
 - [Diseño](docs/superpowers/specs/2026-12-13-secop-pipeline-design.md)
 - [Plan de las etapas 1 y 2](docs/superpowers/plans/2026-12-13-etapas-1-2-exploracion-e-ingesta.md)
