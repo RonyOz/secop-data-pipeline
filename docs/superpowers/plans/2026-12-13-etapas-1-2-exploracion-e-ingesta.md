@@ -38,6 +38,7 @@ En cada **PUERTA** la ejecución se detiene. Se presenta el problema y las opcio
 - Los logs no imprimen filas, nombres ni documentos.
 - Las pruebas no llaman a la API real.
 - `SOCRATA_APP_TOKEN` es opcional; si existe, se envía como `X-App-Token`.
+- El README se actualiza al cerrar cada etapa: estado, pasos completados, cifras y comandos.
 - Código en inglés, salvo nombres de columnas y de comandos. Documentación en español.
 
 ## Review Focus
@@ -68,7 +69,7 @@ En cada **PUERTA** la ejecución se detiene. Se presenta el problema y las opcio
 ### Task 1: Proyecto y cliente HTTP
 
 **Files:**
-- Create: `pyproject.toml`, `.python-version`, `.env.example`, `README.md`, `src/secop/__init__.py`, `src/secop/client.py`
+- Create: `pyproject.toml`, `.python-version`, `.env.example`, `src/secop/__init__.py`, `src/secop/client.py`
 - Test: `tests/test_client.py`
 
 **Interfaces:**
@@ -79,7 +80,7 @@ En cada **PUERTA** la ejecución se detiene. Se presenta el problema y las opcio
   - `.metadata() -> SourceMetadata`
   - `SourceMetadata(columns: frozenset[str], rows_updated_at: int)`, dataclass congelada
 
-- [ ] **Step 1: Crear el proyecto.** Paquete `secop` con layout `src`, script `secop = "secop.cli:main"`, dependencias `httpx`, `pyarrow`, `duckdb`; desarrollo `pytest`, `ruff`. README de una pantalla: qué es, estado, cómo correr pruebas. Run: `uv sync` → Expected: termina sin error y crea `uv.lock`.
+- [ ] **Step 1: Crear el proyecto.** Paquete `secop` con layout `src`, script `secop = "secop.cli:main"`, dependencias `httpx`, `pyarrow`, `duckdb`; desarrollo `pytest`, `ruff`. Agregar al README existente cómo instalar y correr pruebas. Run: `uv sync` → Expected: termina sin error y crea `uv.lock`.
 
 - [ ] **Step 2: Escribir pruebas que fallan**, con `httpx.MockTransport` y `sleep=delays.append`:
 
