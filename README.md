@@ -2,7 +2,7 @@
 
 Pipeline diario que toma los contratos públicos firmados en 2026 en SECOP II, valida su calidad y registra cómo cambian desde la primera carga, para analizar en qué y con quién contrata el Estado colombiano.
 
-> **Estado:** etapa 1 en curso. Ya se puede [perfilar la fuente](#ejecutar-y-experimentar-en-local); todavía no se descargan contratos.
+> **Estado:** etapa 1 terminada. Ya se puede [perfilar la fuente](#ejecutar-y-experimentar-en-local); todavía no se descargan contratos.
 
 ## Para qué sirve
 
@@ -105,7 +105,7 @@ Si la API limita las consultas, se puede usar un token de Socrata: copia `.env.e
 
 ## Pasos
 
-- [ ] 1. **Explorar la fuente:** medir cómo vienen los datos y elegir qué columnas traer
+- [x] 1. **Explorar la fuente:** medir cómo vienen los datos y elegir qué columnas traer
 - [ ] 2. **Ingesta histórica:** descargar los contratos del alcance inicial
 - [ ] 3. **Carga incremental:** traer cada día lo nuevo y lo modificado
 - [ ] 4. **Limpieza y calidad:** corregir tipos, aplicar reglas y apartar errores
@@ -127,5 +127,6 @@ La mayoría de los proveedores son personas naturales. No se descargan cuentas b
 ## Documentación
 
 - [Perfil inicial de la fuente](docs/perfil/2026-12-perfil-inicial.md)
+- [Decisiones](docs/decisiones/)
 - [Diseño](docs/superpowers/specs/2026-12-13-secop-pipeline-design.md)
 - [Plan de las etapas 1 y 2](docs/superpowers/plans/2026-12-13-etapas-1-2-exploracion-e-ingesta.md)
