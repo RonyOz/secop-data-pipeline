@@ -48,3 +48,12 @@ models:
     description: Contratos con al menos un error grave, con el motivo en `errores`.
   - name: calidad_reglas
     description: Cuántos contratos incumplen cada regla.
+  - name: historial_contratos
+    description: Versiones de cada contrato cuando cambia su estado, valor o fechas (SCD tipo 2).
+    columns:
+      - name: id_contrato
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: es_actual

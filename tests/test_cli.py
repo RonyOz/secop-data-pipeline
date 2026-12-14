@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import httpx
@@ -5,6 +6,7 @@ import pytest
 
 from secop import cli
 from secop.client import SocrataClient
+from secop.daily import DailyResult
 
 
 def use_response(monkeypatch, response):
@@ -55,3 +57,40 @@ def test_backfill_interrupted_explains_how_to_resume(monkeypatch, tmp_path, caps
 def test_backfill_rejects_run_id_that_escapes_the_folder(tmp_path):
     with pytest.raises(SystemExit):
         cli.main(["backfill", "--run-id", "../x", "--datos", str(tmp_path)])
+
+
+RESULT = DailyResult(
+    since=date(2026, 11, 27), new=2, changed=3, unchanged=4, local_total=10, source_total=10
+)
+
+
+@pytest.fixture
+def daily(monkeypatch):
+    """Replace the download and the dbt process; return the recorded dbt calls."""
+    calls = []
+    monkeypatch.setattr(cli, "run_daily", lambda client, root: RESULT)
+    monkeypatch.setattr(cli, "_run_dbt", lambda root: calls.append(root) or 0)
+    return calls
+
+
+def test_diario_loads_and_rebuilds_tables(daily, tmp_path, capsys):
+    assert cli.main(["diario", "--datos", str(tmp_path)]) == 0
+    assert daily == [tmp_path]
+    assert "2 nuevos" in capsys.readouterr().out
+
+
+def test_diario_can_skip_the_tables(daily, tmp_path):
+    assert cli.main(["diario", "--datos", str(tmp_path), "--solo-descarga"]) == 0
+    assert daily == []
+
+
+def test_diario_fails_when_dbt_fails(daily, monkeypatch, tmp_path):
+    monkeypatch.setattr(cli, "_run_dbt", lambda root: 2)
+    assert cli.main(["diario", "--datos", str(tmp_path)]) == 1
+
+
+def test_diario_explains_a_total_mismatch(daily, monkeypatch, tmp_path, capsys):
+    mismatch = replace(RESULT, source_total=12)
+    monkeypatch.setattr(cli, "run_daily", lambda client, root: mismatch)
+    assert cli.main(["diario", "--datos", str(tmp_path)]) == 0
+    assert "backfill" in capsys.readouterr().out

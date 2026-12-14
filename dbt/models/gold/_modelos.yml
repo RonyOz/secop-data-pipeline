@@ -53,3 +53,5 @@ models:
     columns:
       - name: entidad_id
         data_tests: [unique, not_null]
+  - name: cambios_contratos
+    description: Cambios detectados entre cargas, con el valor anterior y el nuevo.

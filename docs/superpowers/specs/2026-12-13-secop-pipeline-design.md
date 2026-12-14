@@ -2,6 +2,8 @@
 
 Fecha: 2026-12-13 · Estado: aprobado
 
+> Este es el diseño inicial. Cambió durante la construcción: no hay simulacros ni pausas por etapa, la ejecución es manual y sin Dagster, y el historial se construye desde bronze. Lo vigente está en el [README](../../../README.md) y en las [decisiones](../../decisiones/).
+
 Las decisiones marcadas con **[P]** son propuestas de Claude, no decisiones del usuario. Varias se reabren a propósito en su etapa para practicar el análisis.
 
 ## 1. Intención

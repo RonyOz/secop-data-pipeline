@@ -87,6 +87,11 @@ def read_manifest(root: Path, batch_id: str) -> Manifest | None:
     return Manifest(**json.loads(path.read_text())) if path.exists() else None
 
 
+def list_manifests(root: Path) -> list[Manifest]:
+    paths = sorted((root / "contratos").glob(f"batch=*/{MANIFEST_NAME}"))
+    return [Manifest(**json.loads(path.read_text())) for path in paths]
+
+
 def row_hash(row: dict[str, Any]) -> str:
     """Fingerprint of the requested columns, used to detect changed contracts."""
     canonical = json.dumps([_as_text(row.get(c)) for c in sorted(COLUMNS)], ensure_ascii=False)

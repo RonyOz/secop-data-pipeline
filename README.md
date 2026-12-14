@@ -1,8 +1,8 @@
 # Pipeline de contratos públicos (SECOP II)
 
-Pipeline diario que toma los contratos públicos firmados en 2026 en SECOP II, valida su calidad y registra cómo cambian desde la primera carga, para analizar en qué y con quién contrata el Estado colombiano.
+Pipeline que toma los contratos públicos firmados en 2026 en SECOP II, valida su calidad y registra cómo cambian desde la primera carga, para analizar en qué y con quién contrata el Estado colombiano.
 
-> **Estado:** bronze, silver y gold listos para los contratos de 2026. Falta la carga diaria, la ejecución automática y el dashboard.
+> **Estado:** el pipeline funciona de punta a punta para los contratos de 2026, con carga diaria e historial de cambios. Se ejecuta a mano: no hay nada programado. Falta el dashboard.
 
 ## Para qué sirve
 
@@ -66,6 +66,7 @@ GOLD     data/secop.duckdb      modelo estrella y métricas
 | `contratos_limpios` | Contratos listos para análisis, con sus advertencias |
 | `contratos_cuarentena` | Contratos con errores graves y el motivo |
 | `calidad_reglas` | Cuántos contratos incumplen cada regla |
+| `historial_contratos` | Versiones de cada contrato cuando cambia su estado, valor o fechas |
 
 | Tabla de gold | Contenido |
 |---|---|
@@ -74,8 +75,9 @@ GOLD     data/secop.duckdb      modelo estrella y métricas
 | `concentracion_proveedores` | Qué parte del gasto va a los principales proveedores |
 | `contratacion_directa` | Cuánto se contrata directamente, en número y valor |
 | `calidad_por_entidad` | Qué entidades reportan peores datos |
+| `cambios_contratos` | Qué cambió en cada contrato, antes y después |
 
-Herramientas: Python, DuckDB y dbt, en local. Dagster se agregará para la ejecución diaria.
+Herramientas: Python, DuckDB y dbt, en local.
 
 ## Ejecutar y experimentar en local
 
@@ -138,6 +140,14 @@ db.sql("""
 
 Cierra Python antes de volver a ejecutar dbt: DuckDB no permite escribir mientras otro proceso tiene abierta la base.
 
+**Actualizar (carga diaria).** Desde la raíz del proyecto, después de la carga completa:
+
+```bash
+uv run secop diario
+```
+
+Trae los contratos firmados o modificados desde la última carga, guarda solo lo nuevo y lo distinto, y reconstruye silver y gold. Tarda un par de minutos. No está programado: se ejecuta cuando quieras, y si pasan varios días recupera lo pendiente. Con `--solo-descarga` no reconstruye las tablas.
+
 **Consultar lo descargado.** Abre Python con `uv run python` y pega:
 
 ```python
@@ -184,11 +194,9 @@ Si la API limita las consultas, se puede usar un token de Socrata: copia `.env.e
 - [x] 2. **Ingesta histórica:** descargar los contratos del alcance inicial
 - [x] 3. **Limpieza y calidad (silver):** corregir tipos, aplicar reglas y apartar errores
 - [x] 4. **Modelado (gold):** construir el modelo estrella
-- [ ] 5. **Carga incremental:** traer cada día lo nuevo y lo modificado, y guardar el historial
-- [ ] 6. **Orquestación:** ejecutar todo a diario, con reintentos
-- [ ] 7. **Operación:** pruebas automáticas, registros y alertas
-- [ ] 8. **Consumo:** dashboard y reporte de calidad
-- [ ] 9. **Nube (opcional):** llevar los datos a AWS
+- [x] 5. **Carga incremental:** traer lo nuevo y lo modificado, y guardar el historial
+- [ ] 6. **Consumo:** dashboard y reporte de calidad
+- [ ] 7. **Nube (opcional):** llevar los datos a AWS
 
 ## Limitaciones
 

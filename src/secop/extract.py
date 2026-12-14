@@ -8,6 +8,9 @@ from typing import Any
 from secop.client import SocrataClient, SourceError
 from secop.schema import COLUMNS
 
+SCOPE_START = date(2026, 1, 1)
+UNSIGNED = "sin-firma"
+
 
 @dataclass(frozen=True)
 class Partition:
@@ -27,7 +30,7 @@ def build_partitions(start: date, today: date) -> list[Partition]:
             where += f" AND fecha_de_firma < '{following}T00:00:00.000'"
         partitions.append(Partition(f"{month:%Y-%m}", where))
         month = following
-    return [*partitions, Partition("sin-firma", "fecha_de_firma IS NULL")]
+    return [*partitions, Partition(UNSIGNED, "fecha_de_firma IS NULL")]
 
 
 def iter_pages(
