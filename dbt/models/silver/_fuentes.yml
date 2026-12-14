@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Archivos Parquet escritos por `secop backfill`. dbt solo los lee.
+    tables:
+      - name: contratos
+        config:
+          external_location: "read_parquet('{{ env_var('SECOP_RAW_DIR', '../data/raw') }}/contratos/*/*.parquet', hive_partitioning = false)"

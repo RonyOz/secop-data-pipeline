@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: contratos_tipados
+    description: Un contrato por fila, con tipos reales y proveedores personas naturales seudonimizados.
+  - name: contratos_evaluados
+    description: Contratos con la lista de errores y advertencias de calidad.
+    columns:
+      - name: id_contrato
+        data_tests: [unique, not_null]
+  - name: contratos_limpios
+    description: Contratos sin errores graves. Es la tabla que se debe usar para análisis.
+    columns:
+      - name: id_contrato
+        data_tests: [unique, not_null]
+      - name: entidad_id
+        data_tests: [not_null]
+      - name: valor_contrato
+        data_tests: [not_null]
+      - name: estado
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - borrador
+                  - en aprobación
+                  - enviado proveedor
+                  - aprobado
+                  - en ejecución
+                  - modificado
+                  - suspendido
+                  - prorrogado
+                  - cedido
+                  - terminado
+                  - cerrado
+                  - cancelado
+              config:
+                severity: warn
+      - name: duracion_unidad
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [hora, dia, semana, mes, año]
+              config:
+                severity: warn
+  - name: contratos_cuarentena
+    description: Contratos con al menos un error grave, con el motivo en `errores`.
+  - name: calidad_reglas
+    description: Cuántos contratos incumplen cada regla.

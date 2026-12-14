@@ -1,0 +1,22 @@
+name: secop
+version: "1.0.0"
+profile: secop
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # Largest plausible contract, in COP. On 2026-12-13 real ones reached 3.4e12 and the
+  # next values jumped to 8.9e12 and beyond, all of them implausible.
+  valor_maximo: 5000000000000
+  # From here up a contract is kept, but flagged for review.
+  valor_revision: 500000000000
+
+models:
+  secop:
+    silver:
+      +schema: silver
+      +materialized: table

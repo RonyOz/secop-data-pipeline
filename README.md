@@ -2,7 +2,7 @@
 
 Pipeline diario que toma los contratos públicos firmados en 2026 en SECOP II, valida su calidad y registra cómo cambian desde la primera carga, para analizar en qué y con quién contrata el Estado colombiano.
 
-> **Estado:** etapa 2 terminada. Los 1.088.168 contratos del alcance inicial se [descargan y concilian](docs/ingesta.md) con la fuente; todavía no están limpios ni modelados.
+> **Estado:** bronze y silver listos: 1.088.168 contratos descargados, limpios y validados. Sigue gold, el modelo estrella. La carga diaria todavía no existe.
 
 ## Para qué sirve
 
@@ -47,21 +47,27 @@ curl -G 'https://www.datos.gov.co/resource/jbjy-vk9h.json' \
   --data-urlencode '$where=valor_del_contrato = 0'
 ```
 
-## Cómo funcionará
+## Cómo funciona
+
+Es un pipeline ELT con arquitectura Medallion:
 
 ```text
 API SECOP
-   ↓  descarga lo nuevo y lo que cambió
-CRUDO        copia sin correcciones de las columnas elegidas
-   ↓  limpia y valida
-LIMPIO ──→ CUARENTENA   filas con errores graves y su motivo
+   ↓  Python extrae y carga
+BRONZE   data/raw/*.parquet     crudo, nunca se modifica       (lake)
+   ↓  dbt define el SQL, DuckDB lo ejecuta
+SILVER   data/secop.duckdb      limpio, validado, sin cédulas  (warehouse)
    ↓
-HISTORIAL    versiones de cada contrato
-   ↓
-ANALÍTICO    tablas para responder las preguntas
+GOLD     data/secop.duckdb      modelo estrella                (pendiente)
 ```
 
-Herramientas: Python, DuckDB, dbt y Dagster, en local.
+| Tabla de silver | Contenido |
+|---|---|
+| `contratos_limpios` | Contratos listos para análisis, con sus advertencias |
+| `contratos_cuarentena` | Contratos con errores graves y el motivo |
+| `calidad_reglas` | Cuántos contratos incumplen cada regla |
+
+Herramientas: Python, DuckDB y dbt, en local. Dagster se agregará para la ejecución diaria.
 
 ## Ejecutar y experimentar en local
 
@@ -88,6 +94,31 @@ uv run secop backfill --run-id hist-2026
 ```
 
 Se puede interrumpir con Ctrl+C. Al repetir el mismo comando se omiten los meses ya publicados. Los archivos contienen datos personales: no los compartas ni los saques de `data/`.
+
+**Limpiar y validar (silver).** Una sola vez, crea la clave que protege las cédulas:
+
+```bash
+test -e .env; or echo "SECOP_HMAC_KEY="(openssl rand -hex 32) > .env      # fish
+[ -e .env ] || echo "SECOP_HMAC_KEY=$(openssl rand -hex 32)" > .env       # bash
+```
+
+Construye las tablas y corre las pruebas de datos:
+
+```bash
+cd dbt
+uv run dbt build
+```
+
+Consulta el resultado desde la raíz del proyecto, en `uv run python`:
+
+```python
+import duckdb
+
+db = duckdb.connect("data/secop.duckdb", read_only=True)
+db.sql("SELECT * FROM silver.calidad_reglas ORDER BY severidad DESC, contratos DESC")
+```
+
+Cierra Python antes de volver a ejecutar dbt: DuckDB no permite escribir mientras otro proceso tiene abierta la base.
 
 **Consultar lo descargado.** Abre Python con `uv run python` y pega:
 
@@ -133,9 +164,9 @@ Si la API limita las consultas, se puede usar un token de Socrata: copia `.env.e
 
 - [x] 1. **Explorar la fuente:** medir cómo vienen los datos y elegir qué columnas traer
 - [x] 2. **Ingesta histórica:** descargar los contratos del alcance inicial
-- [ ] 3. **Carga incremental:** traer cada día lo nuevo y lo modificado
-- [ ] 4. **Limpieza y calidad:** corregir tipos, aplicar reglas y apartar errores
-- [ ] 5. **Modelado:** construir las tablas analíticas y el historial
+- [x] 3. **Limpieza y calidad (silver):** corregir tipos, aplicar reglas y apartar errores
+- [ ] 4. **Modelado (gold):** construir el modelo estrella
+- [ ] 5. **Carga incremental:** traer cada día lo nuevo y lo modificado, y guardar el historial
 - [ ] 6. **Orquestación:** ejecutar todo a diario, con reintentos
 - [ ] 7. **Operación:** pruebas automáticas, registros y alertas
 - [ ] 8. **Consumo:** dashboard y reporte de calidad
@@ -148,7 +179,7 @@ Si la API limita las consultas, se puede usar un token de Socrata: copia `.env.e
 
 ## Datos personales
 
-La mayoría de los proveedores son personas naturales. No se descargan cuentas bancarias, domicilios ni datos de representantes, y las cédulas se reemplazarán por un código antes de la capa limpia. Los datos descargados no se suben al repositorio.
+La mayoría de los proveedores son personas naturales. No se descargan cuentas bancarias, domicilios ni datos de representantes, y las cédulas y los nombres se reemplazan por un código en silver. Esto reduce la exposición, pero no es anonimización: con el id del contrato se puede consultar a la persona en SECOP. Los datos descargados no se suben al repositorio.
 
 ## Documentación
 

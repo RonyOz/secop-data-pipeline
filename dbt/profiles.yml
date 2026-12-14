@@ -1,0 +1,9 @@
+secop:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('SECOP_DB', '../data/secop.duckdb') }}"
+      threads: 4
+      plugins:
+        - module: secop.dbt_plugin
