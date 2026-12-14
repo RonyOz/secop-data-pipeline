@@ -1866,9 +1866,9 @@
   {
    "id": "uso_t",
    "type": "text",
-   "x": 1669.578125,
+   "x": 1657.8388671875,
    "y": 261,
-   "width": 60.84375,
+   "width": 84.322265625,
    "height": 21.25,
    "angle": 0,
    "strokeColor": "#1e1e1e",
@@ -1892,8 +1892,8 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "Análisis",
-   "originalText": "Análisis",
+   "text": "Dashboard",
+   "originalText": "Dashboard",
    "fontSize": 17,
    "fontFamily": 6,
    "textAlign": "center",
@@ -1905,9 +1905,9 @@
   {
    "id": "uso_c",
    "type": "text",
-   "x": 1660.5458984375,
+   "x": 1651.4384765625,
    "y": 285.25,
-   "width": 78.908203125,
+   "width": 97.123046875,
    "height": 15.0,
    "angle": 0,
    "strokeColor": "#868e96",
@@ -1931,8 +1931,8 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "[SQL · Python]",
-   "originalText": "[SQL · Python]",
+   "text": "[Streamlit · Altair]",
+   "originalText": "[Streamlit · Altair]",
    "fontSize": 12,
    "fontFamily": 6,
    "textAlign": "center",
@@ -1944,10 +1944,10 @@
   {
    "id": "uso_d",
    "type": "text",
-   "x": 1637.8447265625,
+   "x": 1630.8798828125,
    "y": 304.25,
-   "width": 124.310546875,
-   "height": 16.25,
+   "width": 138.240234375,
+   "height": 32.5,
    "angle": 0,
    "strokeColor": "#495057",
    "backgroundColor": "transparent",
@@ -1970,8 +1970,8 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "Consultas sobre gold",
-   "originalText": "Consultas sobre gold",
+   "text": "Concentración, cambios\ny calidad de los datos",
+   "originalText": "Concentración, cambios\ny calidad de los datos",
    "fontSize": 13,
    "fontFamily": 6,
    "textAlign": "center",
@@ -2049,7 +2049,7 @@
    "link": null,
    "locked": false,
    "status": "saved",
-   "fileId": "file_chart-column_495057",
+   "fileId": "file_streamlit_495057",
    "scale": [
     1,
     1
@@ -2903,12 +2903,12 @@
    "lastRetrieved": 1,
    "dataURL": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij48cmVjdCB4PSIxLjI1IiB5PSIxLjI1IiB3aWR0aD0iMzMuNSIgaGVpZ2h0PSIzMy41IiByeD0iNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTk3MWMyIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxzdmcgeD0iNiIgeT0iNiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE5NzFjMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxlbGxpcHNlIGN4PSIxMiIgY3k9IjUiIHJ4PSI5IiByeT0iMyIgLz4KICA8cGF0aCBkPSJNMyA1djE0YTkgMyAwIDAgMCAxOCAwVjUiIC8+CiAgPHBhdGggZD0iTTMgMTJhOSAzIDAgMCAwIDE4IDAiIC8+Cjwvc3ZnPgo8L3N2Zz4="
   },
-  "file_chart-column_495057": {
+  "file_streamlit_495057": {
    "mimeType": "image/svg+xml",
-   "id": "file_chart-column_495057",
+   "id": "file_streamlit_495057",
    "created": 1,
    "lastRetrieved": 1,
-   "dataURL": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij48cmVjdCB4PSIxLjI1IiB5PSIxLjI1IiB3aWR0aD0iMzMuNSIgaGVpZ2h0PSIzMy41IiByeD0iNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjNDk1MDU3IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxzdmcgeD0iNiIgeT0iNiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzQ5NTA1NyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxwYXRoIGQ9Ik0zIDN2MTZhMiAyIDAgMCAwIDIgMmgxNiIgLz4KICA8cGF0aCBkPSJNMTggMTdWOSIgLz4KICA8cGF0aCBkPSJNMTMgMTdWNSIgLz4KICA8cGF0aCBkPSJNOCAxN3YtMyIgLz4KPC9zdmc+Cjwvc3ZnPg=="
+   "dataURL": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij48cmVjdCB4PSIxLjI1IiB5PSIxLjI1IiB3aWR0aD0iMzMuNSIgaGVpZ2h0PSIzMy41IiByeD0iNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjNDk1MDU3IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxzdmcgeD0iNiIgeT0iNiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9IiNGRjRCNEIiPjxwYXRoIGQ9Ik0xNi42NzMgMTEuMzJsNi44NjItMy42MThjLjIzMy0uMTM2LjU1NC4xMi40NDIuMzg3TDIwLjQ2MyAxNy4xem0tOC41NTYtLjIyOWwzLjQ3My01LjE4N2MuMjAzLS4zMjguNTc4LS4zMTYuNzkzLS4wMjhsNy44ODYgMTEuNzV6bS0zLjM3NSA3LjI1Yy0uMjggMC0uODM1LS4yODQtLjk5My0uNzE2bC0zLjcyLTkuNDZjLS4xMTgtLjMzMS4xMzktLjYxNC40OC0uNDY0bDE5LjQ3NCAxMC4zMDZjLS4xNDkuMTQ3LS40NTMuMzM3LS43Mi4zMzR6Ii8+PC9zdmc+PC9zdmc+"
   }
  }
 }

@@ -36,9 +36,16 @@ SECOP II publica millones de contratos que cambian a diario, traen errores y sol
 src/secop/        # Ingesta: cliente de la API, particiones, escritura en Parquet y CLI
 dbt/models/       # Transformaciones de silver y gold
 dbt/tests/        # Conciliación de totales entre capas
+dashboard/        # Dashboard de Streamlit sobre gold
 tests/            # Pruebas unitarias y de los modelos
 docs/decisiones/  # Decisiones de diseño
 ```
+
+---
+
+## Dashboard
+
+![Dashboard de contratos](docs/dashboard.png)
 
 ---
 
@@ -50,6 +57,7 @@ docs/decisiones/  # Decisiones de diseño
 | **Data lake** | Parquet (zstd) | Columnar y comprimido: la carga completa ocupa 185 MB |
 | **Data warehouse** | DuckDB | Motor analítico local, sin servidor que administrar |
 | **Transformación** | dbt | SQL versionado, con dependencias y pruebas de datos |
+| **Dashboard** | Streamlit | Python puro, lee DuckDB directamente y corre en local |
 | **Calidad de código** | pytest, Ruff, GitHub Actions | Pruebas y estilo en cada push |
 | **Entorno** | uv | Dependencias fijadas e instalación reproducible |
 
@@ -69,6 +77,7 @@ uv sync
 
 uv run secop backfill --run-id hist-2026    # carga completa, unos 16 minutos
 (cd dbt && uv run dbt build)                # construye y prueba silver y gold
+uv run streamlit run dashboard/app.py       # abre el dashboard en http://localhost:8501
 ```
 
 | Comando | Acción |
