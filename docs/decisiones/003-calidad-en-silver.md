@@ -12,6 +12,10 @@ Fecha: 2026-12-13 · Estado: aceptada · Decidió: Claude, a partir del perfil d
 
 **Seudonimizar a las personas con HMAC.** Se usa una clave secreta porque las cédulas son pocas y un hash simple se revierte probándolas todas. Antes se normaliza el documento: `1.000.001`, `1000001.` y `1000001-9` son el mismo proveedor.
 
+**Conocer el dato antes de escribir la regla.** Unos 25.700 contratos firmados no tienen fecha de inicio, pero casi todos están en estado `aprobado`: aún no empiezan. Solo se advierte sobre los otros 4.
+
+**Un documento de solo ceros no es un documento.** Tratarlo como válido uniría a proveedores distintos en uno.
+
 **Una tabla y dos vistas.** Solo `contratos_evaluados` guarda datos; `contratos_limpios` y `contratos_cuarentena` son vistas que la filtran.
 
 ## Resultado

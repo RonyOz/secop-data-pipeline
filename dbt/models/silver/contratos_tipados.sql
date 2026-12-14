@@ -13,13 +13,13 @@ proveedor as (
         *,
         tipodocproveedor = 'NIT' as es_empresa,
         -- Same document, many spellings: "1.000.001", "1000001.", "900000001-9" (check digit).
-        nullif(
-            regexp_replace(
-                regexp_replace(upper({{ texto('documento_proveedor') }}), '-[0-9]$', ''),
-                '[^0-9A-Z]', '', 'g'
-            ),
-            ''
-        ) as documento
+        regexp_replace(
+            regexp_replace(upper({{ texto('documento_proveedor') }}), '-[0-9]$', ''),
+            '[^0-9A-Z]', '', 'g'
+        ) as documento_normalizado,
+        -- "000000" is a filler; keeping it would merge unrelated providers into one.
+        case when regexp_matches(documento_normalizado, '[^0]') then documento_normalizado end
+            as documento
     from ultima_version
 )
 
@@ -37,7 +37,7 @@ select
     {{ texto('sector') }} as sector,
     {{ texto('rama') }} as rama,
 
-    -- Anything that is not clearly a company is treated as a person.
+    -- Anything that is not clearly a company is protected as if it were a person.
     case
         when documento is null then null
         when es_empresa then 'NIT-' || documento
@@ -46,6 +46,7 @@ select
     case when es_empresa then {{ texto('proveedor_adjudicado') }} end as proveedor_nombre,
     {{ texto('tipodocproveedor') }} as proveedor_tipo_documento,
     es_empresa,
+    tipodocproveedor not in ('NIT', 'Otro', 'No Definido') as es_persona,
     {{ si_no('es_pyme') }} as es_pyme,
     {{ si_no('es_grupo') }} as es_grupo,
 

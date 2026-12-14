@@ -2,7 +2,7 @@
 
 Pipeline diario que toma los contratos públicos firmados en 2026 en SECOP II, valida su calidad y registra cómo cambian desde la primera carga, para analizar en qué y con quién contrata el Estado colombiano.
 
-> **Estado:** bronze y silver listos: 1.088.168 contratos descargados, limpios y validados. Sigue gold, el modelo estrella. La carga diaria todavía no existe.
+> **Estado:** bronze, silver y gold listos para los contratos de 2026. Falta la carga diaria, la ejecución automática y el dashboard.
 
 ## Para qué sirve
 
@@ -58,7 +58,7 @@ BRONZE   data/raw/*.parquet     crudo, nunca se modifica       (lake)
    ↓  dbt define el SQL, DuckDB lo ejecuta
 SILVER   data/secop.duckdb      limpio, validado, sin cédulas  (warehouse)
    ↓
-GOLD     data/secop.duckdb      modelo estrella                (pendiente)
+GOLD     data/secop.duckdb      modelo estrella y métricas
 ```
 
 | Tabla de silver | Contenido |
@@ -66,6 +66,14 @@ GOLD     data/secop.duckdb      modelo estrella                (pendiente)
 | `contratos_limpios` | Contratos listos para análisis, con sus advertencias |
 | `contratos_cuarentena` | Contratos con errores graves y el motivo |
 | `calidad_reglas` | Cuántos contratos incumplen cada regla |
+
+| Tabla de gold | Contenido |
+|---|---|
+| `fct_contratos` | Una fila por contrato, con valores, fechas y estado |
+| `dim_entidad`, `dim_proveedor`, `dim_fecha` | Contexto para filtrar y agrupar |
+| `concentracion_proveedores` | Qué parte del gasto va a los principales proveedores |
+| `contratacion_directa` | Cuánto se contrata directamente, en número y valor |
+| `calidad_por_entidad` | Qué entidades reportan peores datos |
 
 Herramientas: Python, DuckDB y dbt, en local. Dagster se agregará para la ejecución diaria.
 
@@ -95,7 +103,7 @@ uv run secop backfill --run-id hist-2026
 
 Se puede interrumpir con Ctrl+C. Al repetir el mismo comando se omiten los meses ya publicados. Los archivos contienen datos personales: no los compartas ni los saques de `data/`.
 
-**Limpiar y validar (silver).** Una sola vez, crea la clave que protege las cédulas:
+**Construir silver y gold.** Una sola vez, crea la clave que protege las cédulas:
 
 ```bash
 test -e .env; or echo "SECOP_HMAC_KEY="(openssl rand -hex 32) > .env      # fish
@@ -116,6 +124,16 @@ import duckdb
 
 db = duckdb.connect("data/secop.duckdb", read_only=True)
 db.sql("SELECT * FROM silver.calidad_reglas ORDER BY severidad DESC, contratos DESC")
+
+db.sql("""
+    SELECT e.sector, count(*) AS contratos, round(sum(f.valor_contrato) / 1e12, 1) AS billones
+    FROM gold.fct_contratos f
+    JOIN gold.dim_entidad e USING (entidad_id)
+    WHERE f.esta_firmado
+    GROUP BY e.sector
+    ORDER BY billones DESC
+    LIMIT 5
+""")
 ```
 
 Cierra Python antes de volver a ejecutar dbt: DuckDB no permite escribir mientras otro proceso tiene abierta la base.
@@ -165,7 +183,7 @@ Si la API limita las consultas, se puede usar un token de Socrata: copia `.env.e
 - [x] 1. **Explorar la fuente:** medir cómo vienen los datos y elegir qué columnas traer
 - [x] 2. **Ingesta histórica:** descargar los contratos del alcance inicial
 - [x] 3. **Limpieza y calidad (silver):** corregir tipos, aplicar reglas y apartar errores
-- [ ] 4. **Modelado (gold):** construir el modelo estrella
+- [x] 4. **Modelado (gold):** construir el modelo estrella
 - [ ] 5. **Carga incremental:** traer cada día lo nuevo y lo modificado, y guardar el historial
 - [ ] 6. **Orquestación:** ejecutar todo a diario, con reintentos
 - [ ] 7. **Operación:** pruebas automáticas, registros y alertas

@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: fct_contratos
+    description: Hechos. Una fila por contrato limpio, en su estado actual.
+    columns:
+      - name: id_contrato
+        data_tests: [unique, not_null]
+      - name: entidad_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_entidad'), field: entidad_id}
+      - name: proveedor_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_proveedor'), field: proveedor_id}
+      - name: fecha_firma
+        description: Nula si el contrato no se ha firmado.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_fecha'), field: fecha}
+      - name: esta_firmado
+        description: Filtrar por esta columna para medir gasto comprometido.
+  - name: dim_entidad
+    description: Entidades públicas que contratan.
+    columns:
+      - name: entidad_id
+        data_tests: [unique, not_null]
+  - name: dim_proveedor
+    description: Empresas identificadas por NIT; los demás proveedores, por código.
+    columns:
+      - name: proveedor_id
+        data_tests: [unique, not_null]
+  - name: dim_fecha
+    description: Calendario.
+    columns:
+      - name: fecha
+        data_tests: [unique, not_null]
+  - name: concentracion_proveedores
+    description: Qué parte del gasto de cada entidad va a sus principales proveedores.
+    columns:
+      - name: entidad_id
+        data_tests: [unique, not_null]
+  - name: contratacion_directa
+    description: Proporción contratada directamente, en número y en valor.
+    columns:
+      - name: entidad_id
+        data_tests: [unique, not_null]
+  - name: calidad_por_entidad
+    description: Contratos con errores o advertencias por entidad.
+    columns:
+      - name: entidad_id
+        data_tests: [unique, not_null]

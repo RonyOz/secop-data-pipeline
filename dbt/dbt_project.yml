@@ -14,9 +14,14 @@ vars:
   valor_maximo: 5000000000000
   # From here up a contract is kept, but flagged for review.
   valor_revision: 500000000000
+  # Same idea for services hired from one person, whose typical contract is about 2e7.
+  valor_revision_persona: 1000000000
 
 models:
   secop:
     silver:
       +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
       +materialized: table
