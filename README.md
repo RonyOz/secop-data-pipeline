@@ -51,6 +51,10 @@ curl -G 'https://www.datos.gov.co/resource/jbjy-vk9h.json' \
 
 Es un pipeline ELT con arquitectura Medallion:
 
+![Diagrama de contenedores](docs/diagramas/contenedores.png)
+
+El diagrama se edita en [excalidraw.com](https://excalidraw.com) con [`contenedores.excalidraw`](docs/diagramas/contenedores.excalidraw). En resumen:
+
 ```text
 API SECOP
    ↓  Python extrae y carga
